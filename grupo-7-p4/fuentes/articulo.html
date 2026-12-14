@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Predicción mensual de casos delictivos por municipio en Colombia: un enfoque CRISP-DM</title>
+<style>
+  @page {
+    size: letter;
+    margin: 2.1cm 2.2cm 2.2cm 2.2cm;
+    @bottom-center { content: counter(page) " / " counter(pages); font: 8.5pt "Helvetica Neue", Arial, sans-serif; color: #666; }
+    @top-right { content: "Grupo 7 · Introducción a la ciencia de los datos · Proyecto final"; font: 8pt "Helvetica Neue", Arial, sans-serif; color: #888; }
+  }
+  @page :first { @top-right { content: none; } }
+  * { box-sizing: border-box; }
+  body { font-family: Charter, "Iowan Old Style", Georgia, serif; font-size: 10.4pt; line-height: 1.42; color: #1a1a1a; margin: 0; text-align: justify; hyphens: auto; }
+  h1 { hyphens: none; font-size: 17pt; line-height: 1.2; text-align: center; margin: 0 0 8pt; font-weight: 700; }
+  .autores { text-align: center; font-size: 10pt; margin-bottom: 2pt; }
+  .afiliacion { text-align: center; font-size: 9pt; color: #444; margin-bottom: 12pt; }
+  .resumen { border-top: 1px solid #999; border-bottom: 1px solid #999; padding: 7pt 0; margin-bottom: 10pt; font-size: 9.4pt; }
+  .resumen p { margin: 0 0 5pt; }
+  .resumen p:last-child { margin: 0; }
+  h2 { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 11.5pt; margin: 13pt 0 4pt; break-after: avoid; }
+  h3 { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10.2pt; margin: 9pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  figure { margin: 8pt 0 10pt; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.6pt; color: #333; margin-top: 3pt; text-align: center; line-height: 1.3; }
+  .duo { display: flex; gap: 10pt; align-items: flex-start; break-inside: avoid; }
+  .duo figure { flex: 1; margin: 6pt 0 8pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 4pt 0 3pt; break-inside: avoid; text-align: left; }
+  th, td { padding: 2.6pt 5pt; border-bottom: 0.5pt solid #ccc; vertical-align: top; }
+  thead th { border-top: 1pt solid #333; border-bottom: 1pt solid #333; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8.4pt; }
+  tbody tr:last-child td { border-bottom: 1pt solid #333; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .tcap { font-size: 8.6pt; color: #333; text-align: center; margin: 0 0 10pt; }
+  .best { font-weight: 700; }
+  code { font-family: Menlo, monospace; font-size: 8.6pt; }
+  ul { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  .refs p { font-size: 8.7pt; padding-left: 16pt; text-indent: -16pt; margin-bottom: 3pt; text-align: left; }
+  .eq { text-align: center; font-style: italic; margin: 4pt 0 7pt; }
+</style>
+</head>
+<body>
+
+<h1>Predicción mensual de casos delictivos por municipio en Colombia: un enfoque CRISP-DM sobre las estadísticas de la DIJIN 2025</h1>
+<div class="autores">Juan David Quintero Garcia (2559710) · Juan Jose Ospina (2559711) · Miguel Angel Arboleda (2160253) · Juan David Ascensio (2359660)</div>
+<div class="afiliacion">Grupo 7 · Introducción a la ciencia de los datos · Docente: Héctor Fabio Ocampo Arbeláez · Diciembre de 2026</div>
+
+<div class="resumen">
+<p><b>Resumen.</b> Se presenta un proyecto completo de ciencia de datos, desarrollado con la metodología CRISP-DM, sobre los 480.091 casos de ocho delitos que la Policía Nacional (DIJIN) registró en Colombia en 2025. Los datos se integraron primero en una bodega con modelo estrella y luego se transformaron en un panel unidad territorial × mes (18.000 filas), porque la fuente, con un caso por fila, no contiene variables numéricas. La pregunta de negocio es cuántos casos registrará cada municipio el mes siguiente. Se compararon Regresión Lineal, Random Forest y Gradient Boosting contra una regla ingenua («el mes siguiente repite al anterior»), con una partición 80/20 hecha antes de cualquier transformación aprendida para evitar fuga de información. Gradient Boosting reduce el error absoluto medio en escala logarítmica un 8 % frente a la regla ingenua (R² 0,870 frente a 0,797) y un 30 % en los municipios de 1 a 4 casos, y es el único modelo que también la supera en número de casos (R² 0,987 frente a 0,983). Un K-Means con k = 5 segmenta los municipios en perfiles delictivos interpretables. La mejora es real pero modesta: el mes anterior ya es un predictor muy fuerte y los últimos meses del año muestran rezago de reporte.</p>
+<p><b>Palabras clave:</b> CRISP-DM, criminalidad, predicción, Gradient Boosting, K-Means, datos abiertos, Colombia.</p>
+</div>
+
+<h2>1. Introducción</h2>
+<p>Las entidades de seguridad asignan patrullaje, fiscales e investigadores con información de lo que ya pasó. Saber con un mes de anticipación cuántos casos registrará cada municipio permite anticipar esa asignación. Este artículo documenta el proyecto del curso, desarrollado a lo largo de tres entregas sobre el mismo conjunto de datos: (1) diseño de una bodega de datos y análisis descriptivo, (2) análisis exploratorio, limpieza y normalización, y (3) modelos predictivos y segmentación. Aquí se integran en un solo relato, ordenado según las seis fases de CRISP-DM [1], [2].</p>
+<p>Las contribuciones son: un panel municipio × mes construido sin fuga de información a partir de registros caso a caso; una comparación honesta de tres modelos de regresión contra una referencia ingenua, con intervalos de confianza y validación temporal; y una segmentación de municipios por perfil delictivo. Todo el flujo se reproduce con un único notebook (<code>notebook_final.ipynb</code>) y versiones de librerías fijadas.</p>
+
+<h2>2. Metodología</h2>
+<p>CRISP-DM (<i>Cross-Industry Standard Process for Data Mining</i>) organiza un proyecto de datos en seis fases iterativas: entendimiento del negocio, entendimiento de los datos, preparación, modelado, evaluación y despliegue [1]. La Tabla 1 muestra cómo se aplicó cada fase. El ciclo fue iterativo en la práctica: el análisis exploratorio obligó a cambiar la unidad de análisis (de caso a municipio-mes), y la evaluación de un primer modelo llevó a reformular la variable objetivo (sección 6).</p>
+<table>
+<thead><tr><th>Fase CRISP-DM</th><th>Qué se hizo</th><th>Entregable</th></tr></thead>
+<tbody>
+<tr><td>1. Negocio</td><td>Pregunta: casos del mes siguiente por municipio; criterio de éxito: superar la regla ingenua</td><td>Sección 3</td></tr>
+<tr><td>2. Datos</td><td>Bodega en estrella (ETL de 8 reportes) y análisis exploratorio del panel</td><td>Proyecto 1; Fase A</td></tr>
+<tr><td>3. Preparación</td><td>Limpieza, panel con historial, partición 80/20, log1p, imputación KNN, codificación, escalado</td><td>Fase B</td></tr>
+<tr><td>4. Modelado</td><td>Regresión Lineal, Random Forest, Gradient Boosting y K-Means</td><td>Fase C</td></tr>
+<tr><td>5. Evaluación</td><td>Métricas en dos escalas, bootstrap, error por tramo, validación temporal</td><td>Fase C</td></tr>
+<tr><td>6. Despliegue</td><td>Proceso batch mensual propuesto y monitoreo</td><td>Sección 8</td></tr>
+</tbody>
+</table>
+<p class="tcap">Tabla 1. Aplicación de CRISP-DM en el proyecto.</p>
+
+<h2>3. Entendimiento del negocio</h2>
+<p>El objetivo de negocio es proyectar la carga de casos de cada municipio para el mes siguiente. En términos de minería de datos es un problema de <b>regresión</b>: la variable objetivo es el número de casos registrados por una unidad territorial en un mes. Para que sea una predicción y no una identidad, las variables explicativas solo pueden usar información del mes anterior o acumulada hasta él.</p>
+<p>El criterio de éxito se fijó antes de modelar: un modelo solo vale la pena si supera a la <b>regla ingenua</b> «los casos del mes siguiente son iguales a los del mes anterior», la referencia estándar en pronóstico [3]. Además, el error se mide en dos escalas: logarítmica, donde todos los municipios pesan parecido, y en número de casos, donde dominan las capitales. Un modelo que mejore la primera y empeore la segunda fallaría justo donde se concentra la carga operativa.</p>
+
+<h2>4. Entendimiento de los datos</h2>
+<h3>4.1 Fuente e integración en una bodega</h3>
+<p>La fuente son ocho reportes abiertos de la DIJIN para 2025 [4]: hurto a personas, hurto a residencias, piratería terrestre, violencia intrafamiliar, homicidio intencional, homicidio en accidente de tránsito, secuestro y terrorismo. Cada archivo trae un caso por fila con arma o medio, departamento, municipio, fecha, género y grupo de edad de la víctima, código DANE y cantidad. En el Proyecto 1 se diseñó una bodega con modelo estrella: una tabla de hechos (<code>hecho_delito</code>, grano: un caso registrado) y cinco dimensiones (tiempo, geografía, tipo de delito, arma o medio, víctima), cargada con un proceso ETL que integra los 480.091 casos (Figura 1). Hurto a personas (290.891) y violencia intrafamiliar (141.366) suman el 90 % del total.</p>
+<div class="duo">
+<figure style="flex:0.62"><img src="figuras/diagrama_bodega.png" style="max-height:255pt"><figcaption>Figura 1. Modelo estrella de la bodega (Proyecto 1).</figcaption></figure>
+<figure style="flex:1.38"><img src="figuras/pareto_municipios.png"><figcaption>Figura 2. Pareto de los 20 municipios con más casos: los 5 primeros acumulan el 56 % del total nacional.</figcaption></figure>
+</div>
+<h3>4.2 Del caso al panel municipio × mes</h3>
+<p>La primera dificultad no fue de modelos sino de forma: con un caso por fila, la única columna numérica (<code>CANTIDAD</code>) vale 1 en todas las filas, así que no admite histogramas, correlaciones ni escalado. Por eso los casos se agregaron a un panel <b>unidad territorial × mes</b>: 1.500 códigos DANE × 12 meses = 18.000 filas, con variables numéricas reales (casos por familia de delito, días con casos y porcentajes de fin de semana, víctimas mujeres, arma de fuego, sin armas y edad media). El código DANE de la DIJIN tiene 8 dígitos (5 del municipio y 3 del centro poblado): los 1.500 códigos son 1.105 cabeceras y 395 centros poblados que reúnen solo el 0,26 % de los casos. Por brevedad se les llama «municipios».</p>
+<h3>4.3 Hallazgos del análisis exploratorio</h3>
+<p>Se analizaron histogramas, diagramas de caja y matrices de correlación de Pearson y Spearman. Las distribuciones son muy asimétricas (coeficientes de 16 a 60), lo que anticipa la transformación logarítmica y el escalado robusto. Tres hallazgos orientaron el resto del proyecto:</p>
+<ul>
+<li><b>El delito está muy concentrado.</b> Bogotá reúne el 37,5 % de los casos y 39 de las 1.500 unidades (2,6 %) suman el 80 % (Figura 2). En el otro extremo, la mitad de las unidades registra menos de 20 casos al año.</li>
+<li><b>La caída de fin de año parece rezago de reporte.</b> Los casos bajan de 46.611 en octubre a 30.872 en diciembre (−34 %), pero los homicidios, que se registran de inmediato, no caen (1.730 en octubre, 1.884 en diciembre), mientras la violencia intrafamiliar cae 49 % (Figura 3).</li>
+<li><b>El mes anterior predice muy bien el siguiente.</b> La correlación entre los casos de meses consecutivos es 0,90 en escala logarítmica (R² ≈ 0,80, Figura 4). Este hallazgo define el problema supervisado y fija la regla ingenua como referencia.</li>
+</ul>
+<p>La comparación de Pearson y Spearman mostró cuánto pesan los extremos: entre casos y días activos Pearson da 0,22 y Spearman 0,99, porque Bogotá distorsiona la medida lineal mientras que los rangos revelan que donde hay más casos hay delito más días.</p>
+<div class="duo">
+<figure style="flex:1.45"><img src="figuras/serie_mensual.png"><figcaption>Figura 3. Casos por mes y familia de delito: los homicidios no acompañan la caída de noviembre-diciembre.</figcaption></figure>
+<figure style="flex:0.75"><img src="figuras/dispersion_persistencia.png"><figcaption>Figura 4. Casos del mes frente al mes anterior (log-log).</figcaption></figure>
+</div>
+
+<h2>5. Preparación de los datos</h2>
+<p>La preparación parte de los ocho archivos crudos y deja constancia de cada decisión (Tabla 2). La decisión más importante fue <b>no eliminar</b>: el 63 % de las filas son idénticas a otra, pero la fuente no trae identificador de caso y <code>CANTIDAD</code> vale 1, así que son casos distintos; eliminarlas habría borrado la mayor parte del delito registrado. Igual con los atípicos: el 12,6 % de las filas lo son por el criterio IQR, pero corresponden a Bogotá, Medellín y Cali, que son reales y justo lo que se quiere predecir. Una aserción verifica que el panel suma exactamente los 480.091 casos de la bodega.</p>
+<table>
+<thead><tr><th style="width:20%">Paso</th><th style="width:32%">Decisión</th><th>Justificación</th></tr></thead>
+<tbody>
+<tr><td>Pie de página</td><td>Eliminar 40 filas</td><td>No tienen código DANE: son créditos del reporte, no casos.</td></tr>
+<tr><td>Duplicados</td><td>Conservar (63 %)</td><td>Sin identificador de caso y con cantidad 1, son casos distintos.</td></tr>
+<tr><td>Texto</td><td>Mayúsculas, sin «(CT)», llave = código DANE</td><td>291 nombres tienen varios códigos (centros poblados, homónimos).</td></tr>
+<tr><td>Nulos categóricos</td><td>Moda por tipo de delito; no imputar los estructurales</td><td>La moda global asignaría «masculino» a violencia intrafamiliar; terrorismo y piratería nunca registran víctima.</td></tr>
+<tr><td>Nulos numéricos</td><td>KNN (k = 5) y bandera «sin historial»</td><td>En un experimento con valores ocultos supera a la media y la mediana en 4 de 5 variables (Figura 5).</td></tr>
+<tr><td>Atípicos</td><td>Conservar; mitigar con log1p y RobustScaler</td><td>Son las capitales: reales y relevantes.</td></tr>
+<tr><td>Asimetría</td><td>log1p en 7 conteos</td><td>Hay ceros reales (Box-Cox no los admite); la asimetría baja de 44 a 1,5.</td></tr>
+<tr><td>Codificación</td><td>One-Hot (drop_first) para departamento y perfil; ordinal para la edad</td><td>Las primeras no tienen orden; la edad sí (menores &lt; adolescentes &lt; adultos).</td></tr>
+<tr><td>Escalado</td><td>RobustScaler (frente a Min-Max y Z-score)</td><td>Resiste a los municipios grandes que se conservaron.</td></tr>
+</tbody>
+</table>
+<p class="tcap">Tabla 2. Principales decisiones de limpieza y normalización.</p>
+<p>Para cada municipio y mes se construyeron variables con historial: casos del mes anterior por familia de delito, días activos del mes anterior, casos acumulados hasta el mes anterior, porcentajes de perfil acumulados y el mes del año. Enero no tiene mes anterior, así que el conjunto final tiene 16.500 filas (febrero a diciembre) y 50 variables explicativas, sin nulos.</p>
+<p><b>Prevención de fuga de información.</b> El panel se dividió 80/20 (13.200 / 3.300 filas, semilla 42) <i>antes</i> de aprender cualquier estadístico: la mediana y el IQR del escalador, los vecinos del imputador KNN [5], el corte de atípicos y la elección de qué variables llevan log1p se calculan solo con entrenamiento. Las variables usan únicamente el mes anterior o el acumulado hasta él, y una aserción impide que el objetivo o variables derivadas de él (como la bandera de atípico, calculada con el mes objetivo) entren al modelo. La única excepción es la imputación por moda (1.745 valores de 480.091) y la agrupación de armas poco frecuentes, hechas a nivel de caso antes de construir el panel; su efecto es despreciable.</p>
+<figure><img src="figuras/imputacion_mae.png" style="max-width:76%"><figcaption>Figura 5. Experimento de imputación: error al recuperar valores ocultos, relativo a la media (menor que 1 es mejor). KNN obtiene 0,87 en promedio, frente a 0,93 de la mediana.</figcaption></figure>
+
+<h2>6. Modelado</h2>
+<p>Se entrenaron tres modelos de regresión con la misma partición, las mismas variables y el mismo objetivo: Regresión Lineal, Random Forest [6] y Gradient Boosting [7], implementados con scikit-learn [8]. Los hiperparámetros de los dos últimos se ajustaron con búsqueda aleatoria y validación cruzada de 3 pliegues, solo sobre entrenamiento. El conjunto de prueba no intervino en ninguna decisión.</p>
+<p><b>Reformulación del objetivo.</b> En una primera iteración el Random Forest predecía el nivel de casos directamente y su R² en número de casos fue de apenas 0,69: los árboles promedian valores vistos en entrenamiento y no llegan a los miles de casos de Bogotá. Por eso los modelos predicen la <b>variación</b> respecto al mes anterior en escala logarítmica, y la predicción final suma ese nivel base:</p>
+<p class="eq">ŷ = log(1 + casos del mes anterior) + variación predicha por el modelo</p>
+<p>Con este cambio el R² del Random Forest en casos sube a 0,975. Para la Regresión Lineal el cambio es equivalente, porque el mes anterior ya es una de sus variables.</p>
+<p><b>Segmentación no supervisada.</b> Con el perfil anual de los 606 municipios con 30 o más casos (98,4 % del total) se estandarizaron nueve variables (volumen, participación de hurto, violencia intrafamiliar y homicidio, fin de semana, víctimas mujeres, arma de fuego, sin armas y edad) y se aplicó K-Means [9] con k de 2 a 8. La elección de k combinó el índice Silhouette [10] (mayor es mejor) y el de Davies-Bouldin [11] (menor es mejor).</p>
+
+<h2>7. Evaluación</h2>
+<h3>7.1 Desempeño en el conjunto de prueba</h3>
+<table>
+<thead><tr><th>Modelo</th><th class="n">R² (log)</th><th class="n">MAE (log)</th><th class="n">RMSE (log)</th><th class="n">R² (casos)</th><th class="n">MAE (casos)</th><th class="n">RMSE (casos)</th></tr></thead>
+<tbody>
+<tr><td>Regla ingenua (referencia)</td><td class="n">0,797</td><td class="n">0,409</td><td class="n">0,613</td><td class="n">0,983</td><td class="n">6,95</td><td class="n">85,2</td></tr>
+<tr><td>Regresión Lineal</td><td class="n">0,869</td><td class="n">0,377</td><td class="n">0,493</td><td class="n">0,949</td><td class="n">8,75</td><td class="n">148,5</td></tr>
+<tr><td>Random Forest</td><td class="n">0,869</td><td class="n">0,377</td><td class="n">0,493</td><td class="n">0,975</td><td class="n">7,55</td><td class="n">104,4</td></tr>
+<tr class="best"><td>Gradient Boosting</td><td class="n">0,870</td><td class="n">0,375</td><td class="n">0,490</td><td class="n">0,987</td><td class="n">6,39</td><td class="n">76,3</td></tr>
+</tbody>
+</table>
+<p class="tcap">Tabla 3. Métricas en el conjunto de prueba (3.300 filas), en escala logarítmica y en casos por mes.</p>
+<p>Los tres modelos superan a la regla ingenua en escala logarítmica, y la mejora es real: un bootstrap de 2.000 remuestreos [12] sobre la diferencia de error absoluto da un intervalo de confianza del 95 % de −0,046 a −0,024 para Gradient Boosting frente a la regla, que no incluye el cero. Entre los tres modelos, en cambio, las diferencias no son significativas (Gradient Boosting frente a Regresión Lineal: −0,006 a 0,002). En número de casos, donde pesan las capitales, solo Gradient Boosting supera la regla ingenua; la Regresión Lineal y el Random Forest la empeoran.</p>
+<figure><img src="figuras/predicho_vs_real.png"><figcaption>Figura 6. Predicho frente a real en prueba (escala log). La diagonal es la predicción perfecta.</figcaption></figure>
+<h3>7.2 Dónde acierta el modelo</h3>
+<p>Un R² alto global puede esconder que el modelo solo acierta en las ciudades grandes, así que el error se midió por tramos del valor real (Figura 7). La ganancia está en la cola larga: el error baja 30 % en los municipios-mes con 1 a 4 casos, 11 % donde no hay casos y 10 % en los de 5 a 19; en los de 20 a 99 casos empata con la regla (−2 %) y en los de 100 o más mejora 6 %. El modelo se apoya casi por completo en el historial de actividad: casos acumulados (39 % de la importancia), casos del mes anterior (28 %), días activos (12 %) y mes del año (8 %). Las variables de perfil (género, arma, fin de semana, edad) pesan menos de 1,5 % cada una: cuánto delito hubo explica cuánto habrá; qué clase de delito fue aporta poco.</p>
+<div class="duo">
+<figure><img src="figuras/error_por_tramo.png"><figcaption>Figura 7. Error medio por tamaño del municipio-mes.</figcaption></figure>
+<figure><img src="figuras/importancia_variables.png"><figcaption>Figura 8. Importancia de variables en Gradient Boosting.</figcaption></figure>
+</div>
+<h3>7.3 Validación temporal</h3>
+<p>La partición aleatoria mezcla meses. Para simular un uso real se entrenó con febrero a septiembre y se probó con octubre a diciembre. Los tres modelos siguen superando la regla ingenua en escala logarítmica (error de 0,375 a 0,391 frente a 0,405) y Gradient Boosting tiene el menor error en casos (5,76 frente a 6,21). La regla ingenua sobreestima un 27 % en noviembre y un 19 % en diciembre por el rezago de reporte, que ningún modelo entrenado con meses anteriores puede anticipar: las proyecciones de fin de año deben leerse como «casos que se registrarán», no como delito real.</p>
+<h3>7.4 Modelo elegido</h3>
+<p>Se eligió <b>Gradient Boosting</b> (300 árboles, profundidad 2, tasa de aprendizaje 0,1): es el único que supera la regla ingenua en ambas escalas, tiene el menor error en casos en la validación temporal y no sobreajusta (R² 0,868 en entrenamiento frente a 0,870 en prueba; el Random Forest pasa de 0,896 a 0,869). En escala logarítmica está estadísticamente empatado con la Regresión Lineal, así que si la prioridad fuera explicar cada predicción a un comité, la Regresión Lineal sería una alternativa defendible. Las métricas de clasificación (matriz de confusión, curva ROC) no aplican a un problema de regresión; sus equivalentes aquí son el gráfico predicho frente a real y el error por tramo.</p>
+<h3>7.5 Segmentación de municipios</h3>
+<p>El Silhouette es máximo con k = 2 (0,24), pero esa partición solo separa grandes de pequeños. Se eligió k = 5, el menor k ≥ 3 con un Davies-Bouldin prácticamente mínimo (1,48), a costa de un Silhouette de 0,19. Los cinco segmentos tienen sentido de negocio (Tabla 4 y Figura 9). La estructura es débil: los municipios forman más un continuo que grupos nítidos, así que los segmentos orientan la política pública (enfoque de género en el segmento 1, control de armas en el 2), pero no son fronteras exactas.</p>
+<div class="duo">
+<div style="flex:1.15">
+<table>
+<thead><tr><th>Segmento</th><th class="n">Municipios</th><th>Perfil dominante</th></tr></thead>
+<tbody>
+<tr><td>4 · Grandes ciudades</td><td class="n">77</td><td>86 % de los casos; hurto 62 %</td></tr>
+<tr><td>1 · Violencia intrafamiliar</td><td class="n">185</td><td>VIF 58 %, mujeres 59 %, arma de fuego 8 %</td></tr>
+<tr><td>2 · Violencia armada</td><td class="n">62</td><td>Homicidio 43 %, arma de fuego 41 %</td></tr>
+<tr><td>3 · Hurto</td><td class="n">123</td><td>Hurto 58 %, más fin de semana</td></tr>
+<tr><td>0 · Intermedio mixto</td><td class="n">159</td><td>Hurto 46 %, VIF 34 %, homicidio 20 %</td></tr>
+</tbody>
+</table>
+<p class="tcap">Tabla 4. Perfiles de los cinco segmentos de K-Means.</p>
+</div>
+<figure style="flex:0.85;margin-top:0"><img src="figuras/clusters_pca.png"><figcaption>Figura 9. Segmentos proyectados con PCA.</figcaption></figure>
+</div>
+
+<h2>8. Despliegue</h2>
+<p>El modelo se desplegaría como un <b>proceso batch mensual</b>. Al cierre de cada mes se descargan los reportes de la DIJIN, se cargan en la bodega y se aplica la preparación de la sección 5 con el imputador y el escalador ya ajustados; el modelo genera la proyección de casos del mes siguiente para cada municipio y el resultado se publica como un ranking de municipios con mayor crecimiento esperado, acompañado de su segmento de K-Means para interpretar qué tipo de delito domina. El mantenimiento consiste en monitorear cada mes el error frente a la regla ingenua y reentrenar con el año más reciente si el modelo deja de superarla. Para la reproducibilidad, el proyecto se entrega como un único notebook que, a partir de los ocho reportes originales, regenera todos los datos intermedios, figuras y métricas con semilla fija y versiones de librerías fijadas.</p>
+
+<h2>9. Conclusiones</h2>
+<p>(1) El reto principal del conjunto de datos fue de forma, no de modelos: sin agregar los casos a un panel municipio × mes no había variables numéricas que analizar. (2) La decisión de limpieza más importante fue no eliminar: los duplicados son casos y los atípicos son capitales. (3) El mes anterior ya es un estimador muy fuerte; los modelos lo mejoran, pero poco (8 % en error logarítmico) y de forma significativa solo frente a la regla ingenua, no entre sí. (4) El valor práctico del modelo está en los municipios pequeños y medianos, donde el error baja hasta 30 %, y Gradient Boosting es el único que no empeora en las capitales. (5) La segmentación aporta cinco perfiles útiles para orientar la política pública.</p>
+<p><b>Limitaciones.</b> Un solo año de datos impide separar estacionalidad de rezago de reporte; los datos son casos registrados, no delito real (no incluyen la cifra no denunciada); sin población no se calculan tasas por habitante; y la unidad territorial mezcla cabeceras y centros poblados. <b>Trabajo futuro:</b> incorporar los años 2022-2024, la población del DANE para trabajar con tasas por 100.000 habitantes, variables de calendario (festivos, quincenas), un factor de corrección del rezago, modelos por segmento de tamaño y modelos de conteo (Poisson o binomial negativa).</p>
+
+<h2>Referencias</h2>
+<div class="refs">
+<p>[1] P. Chapman, J. Clinton, R. Kerber, T. Khabaza, T. Reinartz, C. Shearer y R. Wirth, <i>CRISP-DM 1.0: Step-by-step data mining guide</i>. SPSS Inc., 2000.</p>
+<p>[2] R. Wirth y J. Hipp, «CRISP-DM: Towards a standard process model for data mining», en <i>Proc. 4th Int. Conf. on the Practical Applications of Knowledge Discovery and Data Mining</i>, 2000, pp. 29-39.</p>
+<p>[3] R. J. Hyndman y G. Athanasopoulos, <i>Forecasting: Principles and Practice</i>, 3.ª ed. Melbourne: OTexts, 2021.</p>
+<p>[4] Policía Nacional de Colombia, Dirección de Investigación Criminal e INTERPOL (DIJIN), Grupo de Información de Criminalidad, «Estadística delictiva 2025», datos abiertos, 2025.</p>
+<p>[5] O. Troyanskaya et al., «Missing value estimation methods for DNA microarrays», <i>Bioinformatics</i>, vol. 17, n.º 6, pp. 520-525, 2001.</p>
+<p>[6] L. Breiman, «Random forests», <i>Machine Learning</i>, vol. 45, n.º 1, pp. 5-32, 2001.</p>
+<p>[7] J. H. Friedman, «Greedy function approximation: A gradient boosting machine», <i>The Annals of Statistics</i>, vol. 29, n.º 5, pp. 1189-1232, 2001.</p>
+<p>[8] F. Pedregosa et al., «Scikit-learn: Machine learning in Python», <i>Journal of Machine Learning Research</i>, vol. 12, pp. 2825-2830, 2011.</p>
+<p>[9] J. MacQueen, «Some methods for classification and analysis of multivariate observations», en <i>Proc. 5th Berkeley Symp. on Mathematical Statistics and Probability</i>, vol. 1, 1967, pp. 281-297.</p>
+<p>[10] P. J. Rousseeuw, «Silhouettes: A graphical aid to the interpretation and validation of cluster analysis», <i>Journal of Computational and Applied Mathematics</i>, vol. 20, pp. 53-65, 1987.</p>
+<p>[11] D. L. Davies y D. W. Bouldin, «A cluster separation measure», <i>IEEE Trans. Pattern Analysis and Machine Intelligence</i>, vol. PAMI-1, n.º 2, pp. 224-227, 1979.</p>
+<p>[12] B. Efron y R. J. Tibshirani, <i>An Introduction to the Bootstrap</i>. Nueva York: Chapman &amp; Hall, 1993.</p>
+</div>
+
+</body>
+</html>

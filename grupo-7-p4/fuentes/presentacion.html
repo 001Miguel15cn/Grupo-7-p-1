@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Grupo 7 · Proyecto final · Presentación</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #16202c; --muted: #5b6673; --accent: #1f6f8b; --accent2: #c0392b; --soft: #eef4f7; --line: #d5dde3; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; break-after: page; padding: 54px 70px 70px; background: #fff; }
+  .slide:last-child { break-after: auto; }
+  .kicker { font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  h2 { font-size: 38px; line-height: 1.15; font-weight: 700; margin-bottom: 26px; }
+  .foot { position: absolute; left: 70px; right: 70px; bottom: 24px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 9px; }
+  .foot b { color: var(--accent); font-weight: 600; }
+  ul.b { list-style: none; }
+  ul.b li { font-size: 23px; line-height: 1.38; margin-bottom: 14px; padding-left: 26px; position: relative; }
+  ul.b li::before { content: ""; position: absolute; left: 0; top: 11px; width: 11px; height: 11px; border-radius: 2px; background: var(--accent); }
+  ul.b.sm li { font-size: 20px; margin-bottom: 10px; }
+  .cols { display: flex; gap: 40px; align-items: flex-start; }
+  .cols > div { flex: 1; }
+  img.fig { width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+  .cap { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .stats { display: flex; gap: 22px; margin-bottom: 30px; }
+  .stat { flex: 1; background: var(--soft); border-radius: 10px; padding: 18px 22px; }
+  .stat .v { font-size: 46px; font-weight: 700; color: var(--accent); line-height: 1.05; }
+  .stat .l { font-size: 17px; color: var(--muted); margin-top: 6px; }
+  .q { font-size: 27px; font-weight: 600; border-left: 6px solid var(--accent2); padding: 6px 0 6px 20px; margin-bottom: 26px; }
+  .crisp { display: flex; gap: 10px; }
+  .crisp div { flex: 1; text-align: center; background: var(--accent); color: #fff; border-radius: 8px; padding: 12px 6px; font-size: 16px; font-weight: 600; line-height: 1.25; }
+  .crisp div span { display: block; font-size: 13px; font-weight: 400; opacity: .85; margin-top: 3px; }
+  .note { font-size: 18px; color: var(--muted); margin-top: 14px; }
+  .formula { font-size: 22px; background: var(--soft); border-radius: 8px; padding: 14px 20px; text-align: center; margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 21px; }
+  th, td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-size: 16px; color: var(--muted); border-bottom: 2px solid var(--ink); }
+  tr.best td { font-weight: 700; color: var(--accent); background: var(--soft); }
+  tr.ref td { color: var(--muted); }
+  .flow { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .box { border: 2px solid var(--accent); border-radius: 10px; padding: 14px 18px; font-size: 19px; text-align: center; line-height: 1.3; }
+  .box b { display: block; font-size: 21px; }
+  .arrow { font-size: 30px; color: var(--accent); }
+  .split { display: flex; flex-direction: column; gap: 12px; }
+  .box.train { border-color: #27ae60; background: #edf8f1; text-align: left; }
+  .box.test { border-color: var(--accent2); background: #fbefed; text-align: left; }
+  .seg { display: flex; align-items: center; gap: 14px; font-size: 21px; margin-bottom: 13px; }
+  .seg .n { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .seg small { color: var(--muted); font-size: 17px; }
+  /* cover */
+  .cover { background: var(--ink); color: #fff; padding: 80px 90px; }
+  .cover .kicker { color: #7fc4dc; }
+  .cover h1 { font-size: 54px; line-height: 1.1; margin: 10px 0 18px; }
+  .cover .sub { font-size: 23px; color: #c9d4dd; margin-bottom: 60px; }
+  .cover .who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; font-size: 20px; margin-bottom: 26px; }
+  .cover .meta { font-size: 17px; color: #9fb0bd; }
+  .cover .foot { color: #9fb0bd; border-top-color: #33414f; }
+  .cover .foot b { color: #7fc4dc; }
+  .take { background: var(--soft); border-radius: 10px; padding: 16px 22px; font-size: 21px; margin-top: 18px; }
+  .take b { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ============ Bloque 1: Juan Jose Ospina (≈2,5 min) ============ -->
+<section class="slide cover">
+  <div class="kicker">Proyecto final · Grupo 7</div>
+  <h1>¿Cuántos casos delictivos tendrá<br>cada municipio el mes que viene?</h1>
+  <div class="sub">Predicción y segmentación con CRISP-DM · Estadísticas delictivas de Colombia 2025 (DIJIN)</div>
+  <div class="who">
+    <div>Juan David Quintero Garcia · 2559710</div><div>Juan Jose Ospina · 2559711</div>
+    <div>Miguel Angel Arboleda · 2160253</div><div>Juan David Ascensio · 2359660</div>
+  </div>
+  <div class="meta">Introducción a la ciencia de los datos · Docente: Héctor Fabio Ocampo Arbeláez · Diciembre de 2026</div>
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Juan Jose Ospina</b></span><span>1 / 12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">1 · Entendimiento del negocio</div>
+  <h2>La pregunta y cómo la abordamos</h2>
+  <div class="q">¿Cuántos casos registrará cada municipio el mes siguiente?<br><span style="font-size:20px;font-weight:400;color:var(--muted)">Para asignar patrullaje, fiscales e investigadores antes de que se necesiten.</span></div>
+  <div class="stats">
+    <div class="stat"><div class="v">480.091</div><div class="l">casos de 8 delitos en 2025</div></div>
+    <div class="stat"><div class="v">1.500</div><div class="l">unidades territoriales (DANE)</div></div>
+    <div class="stat"><div class="v">Regresión</div><div class="l">éxito = superar «el mes que viene repite al anterior»</div></div>
+  </div>
+  <div class="crisp">
+    <div>Negocio<span>pregunta y criterio</span></div><div>Datos<span>bodega + EDA</span></div><div>Preparación<span>limpieza sin fuga</span></div>
+    <div>Modelado<span>3 regresiones + K-Means</span></div><div>Evaluación<span>2 escalas + temporal</span></div><div>Despliegue<span>batch mensual</span></div>
+  </div>
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Juan Jose Ospina</b></span><span>2 / 12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2 · Entendimiento de los datos</div>
+  <h2>De una bodega de casos a un panel municipio × mes</h2>
+  <div class="cols">
+    <div style="flex:0.55"><img class="fig" src="figuras/diagrama_bodega.png" style="max-height:430px;width:auto;display:block;margin:0 auto"><div class="cap" style="text-align:center">Bodega en estrella del Proyecto 1 (1 hecho + 5 dimensiones)</div></div>
+    <div style="flex:1.45">
+      <ul class="b">
+        <li>8 reportes de la DIJIN integrados con ETL en una <b>bodega en estrella</b>: un caso por fila.</li>
+        <li>Problema: la única columna numérica, <b>CANTIDAD, vale 1 siempre</b>. Sin histogramas, correlaciones ni escalado posibles.</li>
+        <li>Solución: agregar a un <b>panel unidad × mes</b>: 1.500 × 12 = <b>18.000 filas</b> con variables reales (casos por familia, días activos, % mujeres, % arma de fuego…).</li>
+        <li>Unidad = código DANE de 8 dígitos (municipio + centro poblado).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Juan Jose Ospina</b></span><span>3 / 12</span></div>
+</section>
+
+<!-- ============ Bloque 2: Juan David Quintero (≈2,5 min) ============ -->
+<section class="slide">
+  <div class="kicker">2 · Entendimiento de los datos · EDA</div>
+  <h2>Delito concentrado y una caída de fin de año que es rezago</h2>
+  <div class="cols">
+    <div><img class="fig" src="figuras/pareto_municipios.png"><ul class="b sm" style="margin-top:16px">
+      <li><b>Bogotá: 37,5 %</b> de los casos.</li><li>39 de 1.500 unidades (2,6 %) suman el <b>80 %</b>.</li></ul></div>
+    <div><img class="fig" src="figuras/serie_mensual.png"><ul class="b sm" style="margin-top:16px">
+      <li>Casos: 46.611 (oct) → 30.872 (dic), <b>−34 %</b>.</li><li>Los homicidios, que se registran de inmediato, <b>no caen</b> → rezago de reporte.</li></ul></div>
+  </div>
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Juan David Quintero</b></span><span>4 / 12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">2 · Entendimiento de los datos · EDA</div>
+  <h2>El mes anterior predice muy bien el siguiente</h2>
+  <div class="cols">
+    <div style="flex:0.8"><img class="fig" src="figuras/dispersion_persistencia.png" style="max-height:470px;width:auto"></div>
+    <div style="flex:1.2">
+      <ul class="b">
+        <li>Correlación entre meses consecutivos: <b>0,90</b> en escala log (R² ≈ 0,80).</li>
+        <li>Si un mes tuvo 0 casos, el siguiente también tuvo 0 en el <b>71 %</b> de los casos.</li>
+        <li>Distribuciones muy asimétricas (coeficientes de 16 a 60) → hacen falta log y escalado robusto.</li>
+      </ul>
+      <div class="take">Por eso la vara a superar es la <b>regla ingenua</b>: «el mes que viene = el mes anterior».</div>
+    </div>
+  </div>
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Juan David Quintero</b></span><span>5 / 12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">3 · Preparación de los datos</div>
+  <h2>Lo más importante de la limpieza fue NO eliminar</h2>
+  <div class="cols">
+    <div>
+      <ul class="b sm">
+        <li><b>Duplicados (63 %): se conservan.</b> Sin ID de caso y con cantidad 1, son casos distintos.</li>
+        <li><b>Atípicos (12,6 %): se conservan.</b> Son Bogotá, Medellín y Cali: lo que se quiere predecir.</li>
+        <li><b>log1p + RobustScaler:</b> la asimetría baja de 44 a 1,5.</li>
+        <li><b>Nulos:</b> moda por tipo de delito (categóricos) y <b>KNN</b> (numéricos), que ganó a media y mediana.</li>
+        <li><b>Codificación:</b> One-Hot para departamento; ordinal para la edad.</li>
+      </ul>
+    </div>
+    <div><img class="fig" src="figuras/log_antes_despues.png"><div class="cap">Casos del mes anterior antes y después de log1p</div>
+      <div class="take" style="margin-top:22px">Resultado: <b>16.500 filas × 50 variables</b>, sin nulos. El panel suma exactamente los 480.091 casos.</div></div>
+  </div>
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Juan David Quintero</b></span><span>6 / 12</span></div>
+</section>
+
+<!-- ============ Bloque 3: Miguel Angel Arboleda (≈2,5 min) ============ -->
+<section class="slide">
+  <div class="kicker">3 · Preparación de los datos</div>
+  <h2>¿Cómo evitamos hacer trampa? (fuga de información)</h2>
+  <div class="flow" style="margin-top:20px">
+    <div class="box"><b>Panel limpio</b>16.500 filas</div>
+    <div class="arrow">→</div>
+    <div class="box"><b>Partición 80/20</b>random_state = 42</div>
+    <div class="arrow">→</div>
+    <div class="split">
+      <div class="box train"><b>Entrenamiento · 13.200</b>aprende escalador, vecinos KNN, corte IQR, log y modelos</div>
+      <div class="box test"><b>Prueba · 3.300</b>solo se transforma y se evalúa</div>
+    </div>
+  </div>
+  <ul class="b" style="margin-top:40px">
+    <li>La partición va <b>antes</b> de aprender cualquier estadístico.</li>
+    <li>Las variables usan solo el <b>mes anterior</b> o el acumulado hasta él, nunca el mes que se predice.</li>
+    <li>Hiperparámetros con validación cruzada de 3 pliegues solo en entrenamiento. Métricas solo en prueba.</li>
+  </ul>
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Miguel Angel Arboleda</b></span><span>7 / 12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4 · Modelado</div>
+  <h2>Tres modelos de regresión y un cambio clave en el objetivo</h2>
+  <div class="stats">
+    <div class="stat"><div class="v" style="font-size:30px">Regresión Lineal</div><div class="l">simple e interpretable</div></div>
+    <div class="stat"><div class="v" style="font-size:30px">Random Forest</div><div class="l">búsqueda aleatoria + CV</div></div>
+    <div class="stat"><div class="v" style="font-size:30px">Gradient Boosting</div><div class="l">búsqueda aleatoria + CV</div></div>
+  </div>
+  <ul class="b" style="margin:10px 0 26px">
+    <li>Primera iteración: predecir el nivel de casos. El Random Forest no llegaba a los miles de casos de Bogotá: <b>R² en casos 0,69</b>.</li>
+    <li>Cambio: predecir la <b>variación</b> sobre el mes anterior. El R² sube a <b>0,975</b>.</li>
+  </ul>
+  <div class="formula">predicción (log) = log(1 + casos del mes anterior) + variación que aprende el modelo</div>
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Miguel Angel Arboleda</b></span><span>8 / 12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">5 · Evaluación</div>
+  <h2>Resultados en el conjunto de prueba</h2>
+  <div class="cols">
+    <div style="flex:1.45">
+      <table>
+        <thead><tr><th>Modelo</th><th>R² log</th><th>MAE log</th><th>R² casos</th><th>MAE casos</th></tr></thead>
+        <tbody>
+          <tr class="ref"><td>Regla ingenua</td><td>0,797</td><td>0,409</td><td>0,983</td><td>6,95</td></tr>
+          <tr><td>Regresión Lineal</td><td>0,869</td><td>0,377</td><td>0,949</td><td>8,75</td></tr>
+          <tr><td>Random Forest</td><td>0,869</td><td>0,377</td><td>0,975</td><td>7,55</td></tr>
+          <tr class="best"><td>Gradient Boosting</td><td>0,870</td><td>0,375</td><td>0,987</td><td>6,39</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="flex:0.9">
+      <ul class="b sm">
+        <li>Los 3 superan la regla en log: <b>mejora real</b> (IC 95 % bootstrap no incluye el 0).</li>
+        <li>Entre ellos: <b>empate estadístico</b>.</li>
+        <li>En casos, <b>solo Gradient Boosting</b> supera la regla. Los otros empeoran en las capitales.</li>
+      </ul>
+    </div>
+  </div>
+  <img class="fig" src="figuras/predicho_vs_real.png" style="margin-top:14px;max-height:250px;width:auto;display:block;margin-left:auto;margin-right:auto">
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Miguel Angel Arboleda</b></span><span>9 / 12</span></div>
+</section>
+
+<!-- ============ Bloque 4: Juan David Ascensio (≈2,5 min) ============ -->
+<section class="slide">
+  <div class="kicker">5 · Evaluación</div>
+  <h2>Dónde sirve el modelo y por qué elegimos Gradient Boosting</h2>
+  <div class="cols">
+    <div><img class="fig" src="figuras/error_por_tramo.png"><div class="cap">Error medio por tamaño del municipio-mes</div></div>
+    <div>
+      <ul class="b sm">
+        <li>Error <b>−30 %</b> en municipios con 1 a 4 casos; −11 % con 0 casos. En las capitales el aporte es marginal.</li>
+        <li>Pesa el historial: acumulado 39 %, mes anterior 28 %. El perfil de víctima o arma pesa menos de 1,5 % cada uno.</li>
+        <li>Validación temporal (entrena feb–sep, prueba oct–dic): error en casos <b>5,76</b> frente a 6,21 de la regla.</li>
+        <li>Sin sobreajuste: R² 0,868 en entrenamiento frente a 0,870 en prueba.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Juan David Ascensio</b></span><span>10 / 12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">4 · Modelado no supervisado</div>
+  <h2>K-Means: cinco perfiles de municipio</h2>
+  <div class="cols">
+    <div style="flex:0.95"><img class="fig" src="figuras/clusters_pca.png"><div class="cap">606 municipios con 30 o más casos (98,4 % del total), proyectados con PCA</div></div>
+    <div style="flex:1.05">
+      <div class="seg"><div class="n">4</div><div>Grandes ciudades: 77 <small>· 86 % de los casos</small></div></div>
+      <div class="seg"><div class="n">1</div><div>Violencia intrafamiliar: 185 <small>· 59 % víctimas mujeres</small></div></div>
+      <div class="seg"><div class="n">2</div><div>Violencia armada: 62 <small>· 41 % arma de fuego</small></div></div>
+      <div class="seg"><div class="n">3</div><div>Hurto: 123 <small>· 58 % hurto</small></div></div>
+      <div class="seg"><div class="n">0</div><div>Intermedio mixto: 159</div></div>
+      <div class="note">k = 5 por Davies-Bouldin (1,48). Silhouette 0,19: estructura débil. Sirve para orientar la política pública, no como fronteras exactas.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Juan David Ascensio</b></span><span>11 / 12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">6 · Despliegue y conclusiones</div>
+  <h2>Cómo se usaría y qué aprendimos</h2>
+  <div class="cols">
+    <div>
+      <ul class="b sm">
+        <li><b>Despliegue:</b> proceso batch mensual. Datos nuevos → preparación ya ajustada → ranking de municipios con mayor crecimiento esperado + su segmento.</li>
+        <li><b>Monitoreo:</b> si el modelo deja de superar la regla ingenua, se reentrena.</li>
+        <li><b>Mejoras:</b> más años (2022–2024), población DANE (tasas por 100 mil habitantes), corrección del rezago de reporte.</li>
+      </ul>
+    </div>
+    <div>
+      <ul class="b sm">
+        <li>El reto fue de <b>forma</b>: sin el panel municipio × mes no había nada que modelar.</li>
+        <li>Mejora <b>modesta pero real</b> (−8 % en error log): el mes anterior ya predice mucho.</li>
+        <li>El valor está en los <b>municipios pequeños y medianos</b>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="take" style="text-align:center;font-size:26px;margin-top:30px"><b>¡Gracias!</b> · ¿Preguntas?</div>
+  <div class="foot"><span>Grupo 7 · Proyecto final</span><span>Expone: <b>Juan David Ascensio</b></span><span>12 / 12</span></div>
+</section>
+
+</body>
+</html>
